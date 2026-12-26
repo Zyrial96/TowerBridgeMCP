@@ -70,7 +70,10 @@ final class Meter {
                 close();
                 return;
             }
-            if (Build.VERSION.SDK_INT >= 24) listen(handler);
+            if (Build.VERSION.SDK_INT >= 24) {
+                record.addOnRoutingChangedListener(
+                    (AudioRouting.OnRoutingChangedListener) r -> changed = true, handler);
+            }
             record.startRecording();
             silentSince = elapsed;
             out.put("source", source).put("sampleRate", record.getSampleRate())
@@ -87,11 +90,6 @@ final class Meter {
         if (record == null || firstSample < 0) return "Suche Mikrofon · Test läuft";
         return SystemClock.elapsedRealtime() - started - firstSample < 2000
             ? "Bitte kurz still sein" : "Jetzt Testsatz sprechen";
-    }
-
-    @android.annotation.TargetApi(24)
-    private void listen(Handler handler) {
-        record.addOnRoutingChangedListener((AudioRouting.OnRoutingChangedListener) r -> changed = true, handler);
     }
 
     void update() throws JSONException {

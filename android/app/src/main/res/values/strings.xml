@@ -1,3 +1,23 @@
 <resources>
     <string name="test_description">Optionaler Vergleich beim Tastentest. Nur Sprach-, Such-, Stumm-, Farb-, Medien- und unbekannte Sondertasten, maximal 60 Sekunden. Keine Taste wird abgefangen.</string>
+    <string name="app_name">TowerBridge TV Diagnostics</string>
+    <string name="button_service">TowerBridge Tastentest</string>
+    <string name="choose_test">Test mit Pfeiltasten und OK auswählen</string>
+    <string name="mic_off">Mikrofon aus</string>
+    <string name="privacy">Nur Messwerte bleiben lokal. Keine Audiodateien.</string>
+    <string name="green_hint">Grüne Taste startet den Mikrofontest</string>
+    <string name="button_test">Tastentest</string>
+    <string name="start_mic">Mikrofon starten</string>
+    <string name="stop">Stopp</string>
+    <string name="no_event">Noch kein relevantes Ereignis</string>
+    <string name="mic_prompt">OK oder Grün drücken für %1$d s Mikrofontest</string>
+    <string name="mic_granted">Mikrofon freigegeben. Zum Start OK drücken.</string>
+    <string name="both_sources">App und Bedienungshilfe</string>
+    <string name="app_only">Nur App · Bedienungshilfe inaktiv</string>
+    <string name="audio_route">%1$s · %2$s</string>
+    <string name="countdown">%1$s · %2$d s</string>
+    <string name="no_samples">Test beendet · Keine Audiodaten</string>
+    <string name="finished">Test beendet · %1$s · Mikrofon aus</string>
+    <string name="save_error">Fehler beim Speichern der Messwerte</string>
+    <string name="key_report">%1$s · %2$s (%3$d) · %4$s</string>
 </resources>

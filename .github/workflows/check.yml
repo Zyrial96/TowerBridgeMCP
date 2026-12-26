@@ -40,3 +40,44 @@ jobs:
           python -m pip check
           python -m unittest -v test_bootstrap test_pair_device test_roles test_activity test_host test_hostfiles test_public_scope test_recovery test_update
           python check_catalog.py
+  tv:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.9.4'
+          cache-disabled: true
+      - name: Verify the TV build and both lint variants
+        working-directory: android
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "build-tools;36.0.0"
+          gradle --no-daemon --max-workers=2 :app:assembleDebug :app:lintDebug :app:lintRelease
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify app/build/outputs/apk/debug/app-debug.apk
+  containers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and verify local service images without deployment
+        run: |
+          docker compose config --quiet
+          for target in lab server documents; do
+            docker build --target "$target" -t "local/test-$target" .
+            docker run --rm --network none --read-only "local/test-$target" sh -ec '
+              test "$(id -u)" != 0
+              test ! -f /app/diagnostics.apk
+              test ! -f /config/tokens.env
+              python -c "import ast, pathlib; [ast.parse(f.read_text()) for f in pathlib.Path.cwd().glob(\"*.py\")]"
+              python -m pip check
+            '
+          done

@@ -1,16 +1,16 @@
 # TowerBridge TV Diagnostics
 
-Temporäre Java-App für Fernseher ab Android 6 (API 23). Ziel-SDK 36. Sie verwendet nur RECORD_AUDIO. Sie hat keinen Netzwerkzugriff. Das Debug-Paket erlaubt der autorisierten ADB-Shell, die Messwerte mit run-as abzurufen. Nach der Untersuchung sollte die App wieder entfernt werden.
+Temporäre Java-App für Fernseher ab Android 6 (API 23). Ziel-SDK 37. Sie verwendet nur RECORD_AUDIO. Sie hat keinen Netzwerkzugriff. Das Debug-Paket erlaubt der autorisierten ADB-Shell, die Messwerte mit run-as abzurufen. Nach der Untersuchung sollte die App wieder entfernt werden.
 
 ## Lokaler Build
 
-Im Verzeichnis android mit JDK 25, Gradle 9.9.4 und ANDROID_HOME auf einem SDK mit Plattform 36 und Build Tools 36.0.0. Der geprüfte Offline-Build nutzt den bereits vorhandenen Gradle-Cache und die Android-Debugsignatur des Entwicklungsrechners.
+Im Verzeichnis android mit JDK 25, Gradle 9.9.4 und ANDROID_HOME auf einem SDK mit Plattform 37.0 und Build Tools 37.0.0. Der geprüfte Offline-Build nutzt den bereits vorhandenen Gradle-Cache und die Android-Debugsignatur des Entwicklungsrechners.
 
 ```sh
-gradle --offline :app:assembleDebug :app:lintDebug
+gradle --offline :app:assembleDebug :app:lintDebug :app:lintRelease
 apk=app/build/outputs/apk/debug/app-debug.apk
-"$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$apk"
-"$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk"
+"$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose "$apk"
+"$ANDROID_HOME/build-tools/37.0.0/aapt" dump badging "$apk"
 ```
 
 ## Ablauf am Fernseher
@@ -28,3 +28,7 @@ Die Leanback-Startkachel öffnet die App ohne Messung. Die Eingabe erfolgt mit S
 Der Mikrofontest prüft die verfügbaren Eingänge auch bei fehlgeschlagener AudioRecord-Initialisierung. Solange keine Aufnahme geöffnet ist, folgen ungefähr alle 800 ms neue Versuche. Die App probiert der Reihe nach MIC, VOICE_RECOGNITION und DEFAULT mit je 16, 48 und 44,1 kHz. Die Liste attempts enthält den Zeitpunkt relativ zum Start, die gewählte Quelle, die Samplerate, die Android-Angabe zur Mindestpuffergröße und gegebenenfalls den Fehler. Android gibt den nativen Fehlercode beim Initialisieren nicht immer an die App weiter. Nach 1,6 Sekunden ohne Samples wird eine offene Aufnahme erneut versucht. Wenn die Route unbekannt ist, werden verfügbare Samples trotzdem ausgewertet.
 
 Die Ruhephase beginnt mit dem ersten empfangenen Sample. Die Anzeige leitet zum Sprechen an. Bei Unterbrechungen ist captureMs die Zeit seit dem ersten Sample bis zum letzten Datenblock, inklusive Lücken. Die Pegel sind über die gesamte Messung zusammengefasst. Für die Zuordnung einer bestimmten Quelle müssen die Zeitpunkte und Samplezähler in routes berücksichtigt werden. Ein Wechsel der Quelle kann die Vergleichbarkeit einschränken.
+
+## Qualitätsprüfung
+
+Der Build behandelt Lint-Warnungen als Fehler. Die Tests für Debug und Release verwenden dieselben Regeln. Messwerte sind von der Cloud-Sicherung und der Geräteübertragung ausgenommen. Die App bleibt mit API 23 kompatibel. Ab API 24 beobachtet sie zusätzlich Änderungen der Audioroute.

@@ -61,19 +61,19 @@ public final class MainActivity extends Activity {
         panel.setBackgroundColor(0xff0a1a28);
         int edge = Math.round(40 * getResources().getDisplayMetrics().density);
         panel.setPadding(edge, edge/2, edge, edge/2);
-        line(panel, 22, 0xff81d7e8, "TowerBridge TV Diagnostics");
-        status = line(panel, 29, Color.WHITE, "Test mit Pfeiltasten und OK auswählen");
-        route = line(panel, 19, 0xff8ef2bb, "Mikrofon aus");
+        line(panel, 22, 0xff81d7e8, getString(R.string.app_name));
+        status = line(panel, 29, Color.WHITE, getString(R.string.choose_test));
+        route = line(panel, 19, 0xff8ef2bb, getString(R.string.mic_off));
         bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         bar.setMax(80);
         panel.addView(bar, -1, edge);
-        reading = line(panel, 18, Color.WHITE, "Nur Messwerte bleiben lokal. Keine Audiodateien.");
-        keys = line(panel, 18, 0xfff9d793, "Grüne Taste startet den Mikrofontest");
+        reading = line(panel, 18, Color.WHITE, getString(R.string.privacy));
+        keys = line(panel, 18, 0xfff9d793, getString(R.string.green_hint));
         LinearLayout row = new LinearLayout(this);
         panel.addView(row, -1, -2);
-        buttons = action(row, "Tastentest", () -> prepare("button", "", 15));
-        mic = action(row, "Mikrofon starten", this::confirm);
-        stop = action(row, "Stopp", () -> finishTest("stopped"));
+        buttons = action(row, getString(R.string.button_test), () -> prepare("button", "", 15));
+        mic = action(row, getString(R.string.start_mic), this::confirm);
+        stop = action(row, getString(R.string.stop), () -> finishTest("stopped"));
         stop.setEnabled(false);
         setContentView(panel);
         buttons.requestFocus();
@@ -105,14 +105,14 @@ public final class MainActivity extends Activity {
         put("test", mode);
         put("runId", id);
         put("keys", events);
-        keys.setText("Noch kein relevantes Ereignis");
-        route.setText("Mikrofon aus");
-        reading.setText("Nur Messwerte bleiben lokal. Keine Audiodateien.");
+        keys.setText(getString(R.string.no_event));
+        route.setText(getString(R.string.mic_off));
+        reading.setText(getString(R.string.privacy));
         if ("button".equals(mode)) {
             begin(false);
         } else {
             armed = true;
-            status.setText("OK oder Grün drücken für " + duration + " s Mikrofontest");
+            status.setText(getString(R.string.mic_prompt, duration));
             mic.requestFocus();
             stop.setEnabled(true);
             put("state", "armed");
@@ -135,7 +135,7 @@ public final class MainActivity extends Activity {
         super.onRequestPermissionsResult(code, permissions, grants);
         if (code != 1 || !armed) return;
         if (grants.length == 0 || grants[0] != PackageManager.PERMISSION_GRANTED) finishTest("denied");
-        else status.setText("Mikrofon freigegeben. Zum Start OK drücken.");
+        else status.setText(getString(R.string.mic_granted));
     }
 
     private void begin(boolean audio) {
@@ -159,7 +159,7 @@ public final class MainActivity extends Activity {
             } else {
                 put("accessibilityRequested", ButtonService.observe(this));
                 reading.setText(result.optBoolean("accessibilityRequested")
-                    ? "App und Bedienungshilfe" : "Nur App · Bedienungshilfe inaktiv");
+                    ? getString(R.string.both_sources) : getString(R.string.app_only));
             }
             tick();
         } catch (Exception e) { fail(e); }
@@ -175,15 +175,15 @@ public final class MainActivity extends Activity {
         long remaining = end - now();
         if (remaining <= 0) { finishTest("complete"); return; }
         try {
-            String prompt = "Tastentest";
+            String prompt = getString(R.string.button_test);
             if (meter != null) {
                 meter.update();
-                route.setText(meter.source + " · " + meter.route);
+                route.setText(getString(R.string.audio_route, meter.source, meter.route));
                 reading.setText(meter.reading);
                 bar.setProgress(meter.level);
                 prompt = meter.guidance();
             }
-            status.setText(prompt + "   ·   " + ((remaining+999)/1000) + " s");
+            status.setText(getString(R.string.countdown, prompt, (remaining + 999) / 1000));
             put("elapsedMs", now()-start);
             if (now()-lastWrite >= 500) save();
             ui.postDelayed(this::tick, 70);
@@ -197,15 +197,15 @@ public final class MainActivity extends Activity {
             meter.close();
             meter = null;
         }
-        if (ButtonService.observer == this) ButtonService.observe(null);
+        ButtonService.stopObserving(this);
         put("elapsedMs", running ? now()-start : 0);
         put("state", state);
         running = armed = false;
         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         bar.setProgress(0);
         status.setText("complete".equals(state) && "mic".equals(result.optString("test"))
-            && result.optLong("samples") == 0 ? "Test beendet · Keine Audiodaten"
-            : "Test beendet · " + state + " · Mikrofon aus");
+            && result.optLong("samples") == 0 ? getString(R.string.no_samples)
+            : getString(R.string.finished, state));
         buttons.setEnabled(true);
         mic.setEnabled(true);
         stop.setEnabled(false);
@@ -227,7 +227,7 @@ public final class MainActivity extends Activity {
             if (data.length > 24000) throw new IOException();
             try (FileOutputStream stream = new FileOutputStream(file)) { stream.write(data); }
             if (!file.renameTo(new File(getFilesDir(), "result.json"))) throw new IOException();
-        } catch (IOException e) { keys.setText("Fehler beim Speichern der Messwerte"); }
+        } catch (IOException e) { keys.setText(getString(R.string.save_error)); }
     }
 
     void key(KeyEvent event, String origin) {
@@ -244,7 +244,7 @@ public final class MainActivity extends Activity {
                 .put("device", event.getDeviceId()).put("scan", event.getScanCode())
                 .put("code", code).put("action", action).put("repeat", event.getRepeatCount())
                 .put("heldMs", event.getEventTime()-event.getDownTime()).put("foreground", foreground));
-            keys.setText(origin + " · " + KeyEvent.keyCodeToString(code) + " (" + code + ") · " + action);
+            keys.setText(getString(R.string.key_report, origin, KeyEvent.keyCodeToString(code), code, action));
         } catch (JSONException e) { fail(e); }
     }
 

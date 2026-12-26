@@ -1,6 +1,6 @@
 # Third-party notices
 
-This source package excludes compiled agents, APKs, container layers, model weights, voice service credentials and the deployment-specific backend. Go modules are listed in [go.mod](agent/go.mod). The optional Android source requires Android SDK 36 and the Android Gradle plugin 9.5.3. Service images additionally install operating-system packages, including Android platform tools, Poppler and Tesseract. Check the exact image and runtime notices before any binary redistribution.
+This source package excludes compiled agents, APKs, container layers, model weights, voice service credentials and the deployment-specific backend. Go modules are listed in [go.mod](agent/go.mod). The optional Android source requires Android SDK 37 and the Android Gradle plugin 9.5.3. Service images additionally install operating-system packages, including Android platform tools, Poppler and Tesseract. Check the exact image and runtime notices before any binary redistribution.
 
 ## Dependency inventory
 
