@@ -1,0 +1,126 @@
+{
+  "tower": {
+    "host": "192.0.2.200",
+    "user": "root",
+    "os": "Unraid",
+    "roles": [
+      "codex",
+      "hermes",
+      "chatgpt",
+      "observer"
+    ],
+    "ops": [
+      "summary",
+      "docker",
+      "logs",
+      "usage",
+      "processes",
+      "network",
+      "detail",
+      "restart_lab",
+      "inventory",
+      "manage",
+      "events",
+      "tv_discover"
+    ],
+    "tools": {
+      "codex": [
+        "files",
+        "documents"
+      ],
+      "chatgpt": [
+        "terminal"
+      ]
+    }
+  },
+  "hermes": {
+    "host": "192.0.2.30",
+    "user": "hermes",
+    "os": "Ubuntu",
+    "roles": [
+      "codex",
+      "hermes",
+      "chatgpt",
+      "observer"
+    ],
+    "ops": [
+      "summary",
+      "cron",
+      "errors",
+      "stats",
+      "processes",
+      "network",
+      "updates",
+      "plugins",
+      "packages",
+      "restart_gateway",
+      "service",
+      "package_plan",
+      "start_gateway",
+      "stop_gateway",
+      "reset_failed_gateway",
+      "history",
+      "providers",
+      "delivery"
+    ],
+    "tools": {
+      "codex": [
+        "files"
+      ],
+      "chatgpt": [
+        "documents"
+      ]
+    }
+  },
+  "mac": {
+    "host": "198.51.100.19",
+    "user": "operator",
+    "os": "macOS",
+    "roles": [
+      "codex",
+      "chatgpt",
+      "observer"
+    ],
+    "ops": [
+      "summary",
+      "processes",
+      "network",
+      "services",
+      "disk"
+    ],
+    "tools": {
+      "codex": [
+        "terminal"
+      ],
+      "chatgpt": [
+        "files",
+        "documents"
+      ]
+    }
+  },
+  "windows": {
+    "host": "192.0.2.29",
+    "user": "sampleuser",
+    "os": "Windows",
+    "roles": [
+      "codex",
+      "chatgpt",
+      "observer"
+    ],
+    "ops": [
+      "summary",
+      "processes",
+      "network",
+      "services",
+      "disk"
+    ],
+    "tools": {
+      "codex": [
+        "documents"
+      ],
+      "chatgpt": [
+        "files"
+      ]
+    }
+  }
+}

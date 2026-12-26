@@ -1,0 +1,79 @@
+name: towerbridge
+x-safe: &safe
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  stop_grace_period: 4s
+  pids_limit: 64
+  tmpfs: ["/tmp:size=8m,noexec,nosuid,nodev"]
+  logging:
+    driver: json-file
+    options: {max-size: "4m", max-file: "3"}
+services:
+  server:
+    <<: *safe
+    container_name: towerbridge-mcp
+    image: local/towerbridge-mcp:${VERSION:-0.13.0}
+    build: {context: ., target: server}
+    mem_limit: 384m
+    cpus: 1.0
+    depends_on: [lab, cloud]
+    volumes:
+      - doc_ipc:/docs:ro
+      - ../private:/config:ro
+      - state:/state
+      - ipc:/ipc:ro
+      - cloud_ipc:/cloud-ipc:ro
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen('http://127.0.0.1:8764/health',timeout=3)"]
+      start_period: 12s
+      start_interval: 2s
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  documents:
+    <<: *safe
+    image: local/towerbridge-documents:0.13.0
+    build: {context: ., target: documents}
+    network_mode: none
+    mem_limit: 480m
+    cpus: 0.75
+    volumes:
+      - doc_ipc:/ipc
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket;s=socket.socket(socket.AF_UNIX);s.settimeout(2);s.connect('/ipc/documents')"]
+      interval: 30s
+      start_interval: 2s
+      start_period: 12s
+      timeout: 4s
+  lab: &lab
+    <<: *safe
+    container_name: towerbridge-lab
+    image: local/towerbridge-lab:${VERSION:-0.8.2}
+    build: {context: ., target: lab}
+    network_mode: none
+    mem_limit: 96m
+    cpus: 0.4
+    volumes:
+      - ipc:/ipc
+      - data:/data
+    healthcheck:
+      test: ["CMD","python","-c","import socket;s=socket.socket(socket.AF_UNIX);s.settimeout(2);s.connect('/ipc/lab')"]
+      start_period: 12s
+      start_interval: 2s
+      interval: 30s
+      timeout: 4s
+  cloud:
+    <<: *lab
+    container_name: towerbridge-cloud
+    volumes:
+      - cloud_ipc:/ipc
+      - cloud_data:/data
+volumes:
+  doc_ipc:
+  cloud_ipc:
+  cloud_data:
+  ipc:
+  data:
+  state:

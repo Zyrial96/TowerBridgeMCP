@@ -1,0 +1,5 @@
+-r requirements.txt
+-r requirements-documents.txt
+regex==2026.12.23
+httpx==0.29.0
+pypdfium2==5.16.0

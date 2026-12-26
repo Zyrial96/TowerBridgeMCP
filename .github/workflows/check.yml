@@ -1,0 +1,42 @@
+name: Verify
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Quellformate prüfen
+        shell: python
+        run: |
+          import ast, json, pathlib, xml.etree.ElementTree as ET
+          files = [p for p in pathlib.Path('.').rglob('*') if p.is_file() and '.git' not in p.parts]
+          for p in files:
+              if p.suffix == '.py':
+                  ast.parse(p.read_text(), filename=str(p))
+              elif p.suffix in ('.xml', '.csproj'):
+                  ET.parse(p)
+              elif p.suffix == '.json':
+                  json.loads(p.read_text())
+          print(len(files), 'files checked')
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.26.x'
+      - run: cd agent && go test ./...
+      - name: Frischer Dienst und MCP-Verbindung mit Beispielprofilen
+        run: |
+          python -m pip install -r requirements-test.txt
+          python -m pip check
+          python -m unittest -v test_bootstrap test_pair_device test_roles test_activity test_host test_hostfiles test_public_scope test_recovery test_update
+          python check_catalog.py

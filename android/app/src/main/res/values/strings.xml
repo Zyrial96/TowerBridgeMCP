@@ -1,0 +1,3 @@
+<resources>
+    <string name="test_description">Optionaler Vergleich beim Tastentest. Nur Sprach-, Such-, Stumm-, Farb-, Medien- und unbekannte Sondertasten, maximal 60 Sekunden. Keine Taste wird abgefangen.</string>
+</resources>

@@ -1,0 +1,21 @@
+{
+  "enabled": true,
+  "roles": {
+    "codex": [
+      "hermes_exec",
+      "hermes_files",
+      "hermes_logs",
+      "hermes_cron",
+      "hermes_process",
+      "hermes_maintenance"
+    ],
+    "chatgpt": [
+      "hermes_exec",
+      "hermes_files",
+      "hermes_logs",
+      "hermes_cron",
+      "hermes_process",
+      "hermes_maintenance"
+    ]
+  }
+}
